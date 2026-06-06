@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>精力管理 6 维自测 · 互动版</title>
+<script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: linear-gradient(135deg, #faf8f3 0%, #f5f3ed 100%);
+    color: #2c2c2c; min-height: 100vh; padding: 20px;
+  }
+  .container { max-width: 760px; margin: 0 auto; }
+  .header {
+    text-align: center; padding: 40px 20px 30px;
+  }
+  .header h1 { font-size: 32px; color: #1a1a1a; margin-bottom: 8px; letter-spacing: 1px; }
+  .header .sub { color: #888; font-size: 14px; }
+  .card {
+    background: #fff; border-radius: 12px; padding: 32px;
+    box-shadow: 0 4px 24px rgba(0,0,0,0.06); margin-bottom: 20px;
+  }
+  .progress-bar {
+    height: 6px; background: #f0f0eb; border-radius: 3px;
+    margin-bottom: 24px; overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%; background: linear-gradient(90deg, #7a9a7e, #c8a25c);
+    border-radius: 3px; transition: width 0.4s ease;
+  }
+  .q-meta { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
+  .q-num { color: #999; font-size: 13px; font-weight: 600; }
+  .q-dim {
+    display: inline-block; padding: 3px 10px; border-radius: 12px;
+    font-size: 12px; color: #fff; font-weight: 600;
+  }
+  .q-reverse {
+    background: #fff3e0; color: #d4885a; font-size: 11px;
+    padding: 2px 8px; border-radius: 8px; font-weight: 600;
+  }
+  .q-text {
+    font-size: 16px; line-height: 1.6; color: #2c2c2c;
+    margin: 12px 0 20px; padding: 16px 0; border-bottom: 1px solid #f0f0eb;
+  }
+  .options { display: flex; flex-direction: column; gap: 10px; }
+  .option {
+    padding: 14px 18px; background: #faf9f4; border: 2px solid #f0f0eb;
+    border-radius: 8px; cursor: pointer; transition: all 0.2s ease;
+    font-size: 14px; color: #555; user-select: none;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .option:hover { background: #f5f3ed; border-color: #c8a25c; }
+  .option.selected { background: #f0f7f4; border-color: #7a9a7e; color: #1a1a1a; font-weight: 600; }
+  .option.selected::before { content: "✓ "; color: #7a9a7e; font-weight: 700; }
+  .btn-row { display: flex; gap: 12px; margin-top: 24px; }
+  .btn {
+    flex: 1; padding: 14px; border: none; border-radius: 8px;
+    font-size: 15px; font-weight: 600; cursor: pointer; transition: all 0.2s;
+  }
+  .btn-primary { background: #2c5f4f; color: #fff; }
+  .btn-primary:hover { background: #234a3e; }
+  .btn-primary:disabled { background: #ccc; cursor: not-allowed; }
+  .btn-secondary { background: #f0f0eb; color: #555; }
+  .btn-secondary:hover { background: #e5e5e0; }
+  .intro-card { text-align: center; }
+  .intro-card .emoji { font-size: 48px; margin-bottom: 16px; }
+  .intro-card h2 { color: #1a1a1a; margin-bottom: 12px; font-size: 22px; }
+  .intro-card p { color: #666; line-height: 1.8; margin-bottom: 8px; }
+  .dim-tags { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin: 20px 0; }
+  .dim-tag { padding: 5px 12px; border-radius: 14px; font-size: 12px; color: #fff; }
+  /* 结果页 */
+  .result-title { text-align: center; font-size: 24px; color: #1a1a1a; margin-bottom: 8px; }
+  .result-sub { text-align: center; color: #888; margin-bottom: 24px; font-size: 14px; }
+  #radar { width: 100%; height: 380px; }
+  .score-list { margin-top: 24px; }
+  .score-item {
+    display: flex; align-items: center; padding: 12px 16px;
+    background: #faf9f4; border-radius: 8px; margin-bottom: 8px;
+  }
+  .score-dim { display: flex; align-items: center; gap: 8px; min-width: 100px; }
+  .score-dot { width: 10px; height: 10px; border-radius: 50%; }
+  .score-bar-wrap { flex: 1; margin: 0 16px; height: 8px; background: #eee; border-radius: 4px; overflow: hidden; }
+  .score-bar { height: 100%; border-radius: 4px; transition: width 0.8s ease; }
+  .score-num { min-width: 70px; text-align: right; font-weight: 600; }
+  .score-level {
+    display: inline-block; padding: 2px 8px; border-radius: 4px;
+    font-size: 11px; margin-left: 6px; color: #fff;
+  }
+  .level-excellent { background: #7a9a7e; }
+  .level-good      { background: #c8a25c; }
+  .level-warning   { background: #d4885a; }
+  .level-danger    { background: #d49ba8; }
+  .recommend {
+    background: linear-gradient(135deg, #f0f7f4 0%, #faf9f4 100%);
+    border-radius: 10px; padding: 24px; margin-top: 20px;
+    border-left: 4px solid #2c5f4f;
+  }
+  .recommend h3 { color: #1a1a1a; margin-bottom: 12px; font-size: 18px; }
+  .recommend p { color: #555; line-height: 1.8; margin-bottom: 8px; }
+  .action-list { margin-top: 12px; }
+  .action-list li { color: #555; line-height: 1.9; padding-left: 4px; list-style: none; }
+  .action-list li::before { content: "→ "; color: #7a9a7e; font-weight: 700; }
+  .share-card {
+    text-align: center; background: #faf9f4; padding: 20px;
+    border-radius: 10px; margin-top: 20px;
+  }
+  .share-card p { color: #888; font-size: 13px; margin-bottom: 12px; }
+  .footer { text-align: center; color: #bbb; font-size: 12px; padding: 20px 0; }
+  .hidden { display: none; }
+  @media (max-width: 600px) {
+    .card { padding: 20px; }
+    .header h1 { font-size: 24px; }
+    #radar { height: 320px; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <!-- 头部 -->
+  <div class="header">
+    <h1>⚡ 精力管理 6 维自测</h1>
+    <p class="sub">5 分钟 · 30 题 · 找到你最大的能量短板</p>
+  </div>
+
+  <!-- 介绍页 -->
+  <div id="intro" class="card intro-card">
+    <div class="emoji">🔋</div>
+    <h2>你的能量，6 个账户里最弱的是哪个？</h2>
+    <p>传统的精力管理只讲 4 个账户，漏了社交和情境。</p>
+    <p>这个测试帮你 <strong>5 分钟定位</strong> 你当前真正的能量瓶颈。</p>
+    <div class="dim-tags">
+      <span class="dim-tag" style="background:#7a9a7e">🟢 体能</span>
+      <span class="dim-tag" style="background:#d49ba8">🩷 情绪</span>
+      <span class="dim-tag" style="background:#9a8cb8">🟣 思维</span>
+      <span class="dim-tag" style="background:#c8a25c">🟡 意志</span>
+      <span class="dim-tag" style="background:#d4885a">🟠 社交</span>
+      <span class="dim-tag" style="background:#7a9bb8">🔵 情境</span>
+    </div>
+    <button class="btn btn-primary" onclick="startTest()" style="margin-top: 20px;">开始测试 →</button>
+    <p style="margin-top: 16px; font-size: 12px;">提示：凭第一直觉作答，不要过度思考</p>
+  </div>
+
+  <!-- 测试页 -->
+  <div id="test" class="card hidden">
+    <div class="progress-bar">
+      <div class="progress-fill" id="progress" style="width: 0%"></div>
+    </div>
+    <div id="q-container"></div>
+    <div class="btn-row">
+      <button class="btn btn-secondary" id="prev-btn" onclick="prev()">← 上一题</button>
+      <button class="btn btn-primary" id="next-btn" onclick="next()">下一题 →</button>
+    </div>
+  </div>
+
+  <!-- 结果页 -->
+  <div id="result" class="card hidden">
+    <h2 class="result-title">🎯 你的能量画像</h2>
+    <p class="result-sub" id="result-sub"></p>
+    <div id="radar"></div>
+    <div class="score-list" id="score-list"></div>
+    <div class="recommend" id="recommend"></div>
+    <div class="share-card">
+      <p>分享给朋友，一起变强 ⚡</p>
+      <button class="btn btn-primary" onclick="restart()">重新测试</button>
+    </div>
+  </div>
+
+  <div class="footer">由 Mavis 整理 · 精力管理 6 维模型</div>
+</div>
+
+<script>
+// ====== 数据 ======
+const QUESTIONS = [
+  // 体能
+  { dim: "体能", color: "#7a9a7e", reverse: false, text: "我每天能保持 7-9 小时高质量睡眠，醒来不困。" },
+  { dim: "情绪", color: "#d49ba8", reverse: false, text: "大部分时候，我的心态是积极稳定的。" },
+  { dim: "思维", color: "#9a8cb8", reverse: false, text: "我能一次专注 25 分钟以上不被打断。" },
+  { dim: "意志", color: "#c8a25c", reverse: false, text: "我清楚自己 3-5 年想成为什么样的人。" },
+  { dim: "社交", color: "#d4885a", reverse: false, text: "我有 1-2 个能说心里话的深度朋友。" },
+  { dim: "情境", color: "#7a9bb8", reverse: false, text: "我的居住环境整洁有序，让我能专注。" },
+  { dim: "体能", color: "#7a9a7e", reverse: false, text: "我每周至少运动 3 次，每次 20 分钟以上。" },
+  { dim: "情绪", color: "#d49ba8", reverse: false, text: "我能识别并接纳自己的负面情绪，不会压抑。" },
+  { dim: "思维", color: "#9a8cb8", reverse: false, text: "我能坚持 90 分钟以上的深度工作。" },
+  { dim: "意志", color: "#c8a25c", reverse: false, text: "我每天的小决定都指向长期目标，不偏离。" },
+  { dim: "社交", color: "#d4885a", reverse: false, text: "我和朋友会定期线下见面（不是只在网上聊）。" },
+  { dim: "情境", color: "#7a9bb8", reverse: false, text: "我的办公/学习空间让我容易进入状态。" },
+  { dim: "体能", color: "#7a9a7e", reverse: false, text: "我的饮食规律，血糖稳定，下午不犯困。" },
+  { dim: "情绪", color: "#d49ba8", reverse: false, text: "我每周有 2-3 次做能让自己忘记时间的事。" },
+  { dim: "思维", color: "#9a8cb8", reverse: true,  text: "我经常同时处理多件事（边吃饭边看手机 / 边工作边听播客）。" },
+  { dim: "意志", color: "#c8a25c", reverse: false, text: "即使遇到困难，我也能持续行动不放弃。" },
+  { dim: "社交", color: "#d4885a", reverse: true,  text: "我经常感到孤独空虚，哪怕身边有很多人。" },
+  { dim: "情境", color: "#7a9bb8", reverse: false, text: "我所在的城市/环境让我感觉有活力。" },
+  { dim: "体能", color: "#7a9a7e", reverse: false, text: "我很少靠咖啡或功能饮料续命。" },
+  { dim: "情绪", color: "#d49ba8", reverse: false, text: "我能从日常小事中感受到意义和乐趣。" },
+  { dim: "思维", color: "#9a8cb8", reverse: false, text: "我做重要决策前会思考，而不是冲动决定。" },
+  { dim: "意志", color: "#c8a25c", reverse: false, text: "我做的工作有明确的意义感，不是空转。" },
+  { dim: "社交", color: "#d4885a", reverse: false, text: "我加入过高质量社群（读书会、行业群、兴趣圈等）。" },
+  { dim: "情境", color: "#7a9bb8", reverse: false, text: "我现在的工作内容和我的天赋/兴趣基本匹配。" },
+  { dim: "体能", color: "#7a9a7e", reverse: true,  text: "我经常熬夜到 23 点以后才睡。" },
+  { dim: "情绪", color: "#d49ba8", reverse: false, text: "我很少被「烦、怒、丧」的情绪长期困住。" },
+  { dim: "思维", color: "#9a8cb8", reverse: false, text: "我能轻松读完整本书或长文，不容易走神。" },
+  { dim: "意志", color: "#c8a25c", reverse: false, text: "我身边有 1-2 个能一起为目标努力的人。" },
+  { dim: "社交", color: "#d4885a", reverse: false, text: "我身边大部分人让我感觉被理解、被支持。" },
+  { dim: "情境", color: "#7a9bb8", reverse: false, text: "我刻意远离消耗型的人和事，保护自己的能量。" }
+];
+
+const OPTIONS = [
+  { label: "完全不符合", value: 1 },
+  { label: "较不符合",   value: 2 },
+  { label: "一般",       value: 3 },
+  { label: "较符合",     value: 4 },
+  { label: "完全符合",   value: 5 }
+];
+
+const ACTION_PLANS = {
+  "体能": [
+    "本周开始 21:00 前关灯睡觉，至少坚持 7 天",
+    "每天 7:00 起床后户外散步 20 分钟",
+    "把下午的咖啡换成白开水或茶",
+    "吃饭顺序改成「肉/菜 → 饭 → 糖」",
+    "睡前 1 小时不刷任何屏幕"
+  ],
+  "情绪": [
+    "每晚睡前写「今天三件好事」",
+    "每周 2 次做让自己忘记时间的事（爱好、心流）",
+    "找 1 个能真实说话的朋友，每月见 1 次",
+    "删除社交媒体上让你焦虑的账号",
+    "尝试 4-7-8 呼吸法 1 分钟（每天 3 次）"
+  ],
+  "思维": [
+    "开始用番茄钟：25 分钟专注 + 5 分钟休息",
+    "每天 1 小时「无输入时间」（不看书不刷手机）",
+    "工作 90 分钟必须起身 10 分钟",
+    "重要决策前先睡一觉再决定",
+    "杀掉「边听播客边做事」的多线程习惯"
+  ],
+  "意志": [
+    "写一份「个人使命宣言」（3-5 年想成为什么样的人）",
+    "把大目标拆成周目标，写在显眼处",
+    "加入一个有共同目标的社群",
+    "每周日做 1 次「这件事为什么对我重要」的反思",
+    "和 1 个朋友互相监督目标进度"
+  ],
+  "社交": [
+    "列出通讯录里 5 个想重新联系的人，本周联系 1 个",
+    "约 1 个朋友线下见面（不是线上聊天）",
+    "加入 1 个高质量社群（读书会、兴趣群）",
+    "每周写 1 篇日记，真实记录感受",
+    "主动发起 1 次聚会或活动"
+  ],
+  "情境": [
+    "本周给卧室和办公位来一次大扫除",
+    "扔掉 30 件不用的东西（一年没碰的直接丢）",
+    "换一个新的工作/学习地点（咖啡馆、图书馆）",
+    "审视 3 段关系，识别消耗型，逐步远离",
+    "重新设计早晨仪式（音乐、咖啡、固定动作）"
+  ]
+};
+
+const LEVELS = [
+  { min: 21, name: "优秀", cls: "level-excellent" },
+  { min: 16, name: "良好", cls: "level-good" },
+  { min: 11, name: "警示", cls: "level-warning" },
+  { min: 0,  name: "危险", cls: "level-danger" }
+];
+
+// ====== 状态 ======
+let current = 0;
+const answers = new Array(QUESTIONS.length).fill(null);
+
+// ====== 渲染 ======
+function startTest() {
+  document.getElementById("intro").classList.add("hidden");
+  document.getElementById("test").classList.remove("hidden");
+  renderQ();
+}
+
+function renderQ() {
+  const q = QUESTIONS[current];
+  const isAnswered = answers[current] !== null;
+  const pct = ((current + 1) / QUESTIONS.length) * 100;
+  document.getElementById("progress").style.width = pct + "%";
+
+  const html = `
+    <div class="q-meta">
+      <span class="q-num">Q${String(current+1).padStart(2,"0")} / 30</span>
+      <span class="q-dim" style="background:${q.color}">${q.dim}</span>
+      ${q.reverse ? '<span class="q-reverse">⚠️ 反向题</span>' : ''}
+    </div>
+    <div class="q-text">${q.text}</div>
+    <div class="options">
+      ${OPTIONS.map((o, i) => `
+        <div class="option ${answers[current] === o.value ? 'selected' : ''}"
+             onclick="selectOption(${o.value})">
+          ${o.label}
+        </div>
+      `).join('')}
+    </div>
+  `;
+  document.getElementById("q-container").innerHTML = html;
+
+  document.getElementById("prev-btn").disabled = current === 0;
+  document.getElementById("next-btn").textContent =
+    current === QUESTIONS.length - 1 ? "查看结果 🎯" : "下一题 →";
+  document.getElementById("next-btn").disabled = !isAnswered;
+}
+
+function selectOption(v) {
+  answers[current] = v;
+  renderQ();
+}
+
+function prev() {
+  if (current > 0) { current--; renderQ(); }
+}
+
+function next() {
+  if (answers[current] === null) return;
+  if (current < QUESTIONS.length - 1) {
+    current++;
+    renderQ();
+  } else {
+    showResult();
+  }
+}
+
+// ====== 计分 ======
+function calcScores() {
+  const scores = { 体能: 0, 情绪: 0, 思维: 0, 意志: 0, 社交: 0, 情境: 0 };
+  QUESTIONS.forEach((q, i) => {
+    let v = answers[i];
+    if (q.reverse) v = 6 - v;  // 反向题反转
+    scores[q.dim] += v;
+  });
+  return scores;
+}
+
+function getLevel(score) {
+  return LEVELS.find(l => score >= l.min);
+}
+
+// ====== 结果页 ======
+function showResult() {
+  document.getElementById("test").classList.add("hidden");
+  document.getElementById("result").classList.remove("hidden");
+  const scores = calcScores();
+
+  // 找到最弱维度
+  const sorted = Object.entries(scores).sort((a, b) => a[1] - b[1]);
+  const weakest = sorted[0];
+  const weakest2 = sorted[1];
+
+  // 副标题
+  const total = Object.values(scores).reduce((a, b) => a + b, 0);
+  document.getElementById("result-sub").textContent =
+    `总分 ${total} / 150 · 最弱账户：${weakest[0]}（${weakest[1]} 分）`;
+
+  // 雷达图
+  drawRadar(scores);
+
+  // 分数列表
+  const list = document.getElementById("score-list");
+  list.innerHTML = sorted.map(([dim, score]) => {
+    const color = QUESTIONS.find(q => q.dim === dim).color;
+    const level = getLevel(score);
+    const pct = (score / 25) * 100;
+    return `
+      <div class="score-item">
+        <div class="score-dim">
+          <span class="score-dot" style="background:${color}"></span>
+          <strong>${dim}</strong>
+        </div>
+        <div class="score-bar-wrap">
+          <div class="score-bar" style="width:${pct}%; background:${color}"></div>
+        </div>
+        <div class="score-num">
+          ${score} / 25
+          <span class="score-level ${level.cls}">${level.name}</span>
+        </div>
+      </div>
+    `;
+  }).join('');
+
+  // 推荐
+  const rec = document.getElementById("recommend");
+  rec.innerHTML = `
+    <h3>🎯 你的 30 天行动计划</h3>
+    <p>你当前最弱的是 <strong style="color:${QUESTIONS.find(q=>q.dim===weakest[0]).color}">${weakest[0]}</strong> 账户（${weakest[1]} 分）和 <strong style="color:${QUESTIONS.find(q=>q.dim===weakest2[0]).color}">${weakest2[0]}</strong> 账户（${weakest2[1]} 分）。</p>
+    <p>接下来 30 天，挑 <strong>1 个</strong> 集中突破（不要 6 个一起抓）：</p>
+    <ul class="action-list">
+      ${ACTION_PLANS[weakest[0]].map(a => `<li>${a}</li>`).join('')}
+    </ul>
+    <p style="margin-top: 16px; color: #888; font-size: 13px;">
+      💡 30 天后重做这个测试，看分数变化。改 1 个账户，其他 5 个会跟着受益。
+    </p>
+  `;
+
+  // 滚动到结果
+  document.getElementById("result").scrollIntoView({ behavior: "smooth" });
+}
+
+function drawRadar(scores) {
+  const chart = echarts.init(document.getElementById("radar"));
+  const dims = ["体能", "情绪", "思维", "意志", "社交", "情境"];
+  const values = dims.map(d => scores[d]);
+  const colors = dims.map(d => QUESTIONS.find(q => q.dim === d).color);
+
+  chart.setOption({
+    tooltip: { trigger: "item" },
+    radar: {
+      indicator: dims.map(d => ({ name: d, max: 25 })),
+      shape: "polygon",
+      splitNumber: 5,
+      axisName: {
+        color: "#555",
+        fontSize: 13,
+        fontWeight: 600
+      },
+      splitLine: { lineStyle: { color: "#eee" } },
+      splitArea: {
+        areaStyle: {
+          color: ["rgba(250, 249, 244, 0.3)", "rgba(245, 243, 237, 0.3)"]
+        }
+      },
+      axisLine: { lineStyle: { color: "#ddd" } }
+    },
+    series: [{
+      type: "radar",
+      data: [{
+        value: values,
+        name: "你的能量画像",
+        lineStyle: { color: "#c8a25c", width: 2 },
+        itemStyle: { color: "#c8a25c" },
+        areaStyle: {
+          color: new echarts.graphic.RadialGradient(0.5, 0.5, 1, [
+            { offset: 0, color: "rgba(200, 162, 92, 0.4)" },
+            { offset: 1, color: "rgba(122, 154, 126, 0.2)" }
+          ])
+        }
+      }]
+    }]
+  });
+}
+
+function restart() {
+  current = 0;
+  for (let i = 0; i < answers.length; i++) answers[i] = null;
+  document.getElementById("result").classList.add("hidden");
+  document.getElementById("intro").classList.remove("hidden");
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+// 键盘支持
+document.addEventListener("keydown", e => {
+  if (document.getElementById("test").classList.contains("hidden")) return;
+  if (e.key >= "1" && e.key <= "5") {
+    selectOption(parseInt(e.key));
+  } else if (e.key === "ArrowLeft") {
+    prev();
+  } else if (e.key === "ArrowRight" || e.key === "Enter") {
+    if (answers[current] !== null) next();
+  }
+});
+</script>
+</body>
+</html>
